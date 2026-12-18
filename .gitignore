@@ -11,6 +11,9 @@ mlflow_view/
 
 # secrets
 *.private.ipynb
+# only the notebook without tokens is published
+kaggle/*.ipynb
+!kaggle/run.ipynb
 .env
 *.token
 

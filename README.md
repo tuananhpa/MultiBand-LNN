@@ -79,7 +79,7 @@ Hai điểm cần hiểu đúng khi viết paper:
 
 Biến nào trống thì phần đó tự tắt, train vẫn chạy. Muốn session sau chạy tiếp được thì cần `GITHUB_TOKEN` hoặc DagsHub.
 
-**GitHub:** code ở https://github.com/tuananhpa/MultiBand-LNN. Không commit token: repo public thì ai cũng đọc được. Notebook có ghi token đặt tên `*.private.ipynb`, git tự bỏ qua.
+**GitHub:** code ở https://github.com/tuananhpa/MultiBand-LNN. Không commit token: repo public thì ai cũng đọc được. Trong `kaggle/` git chỉ nhận `run.ipynb`; các notebook khác (có ghi token) tự bỏ qua.
 
 **MLflow:** vào experiment `liquid-unet` tại https://dagshub.com/c1khoa/LRF-Research-MSS.mlflow. Đổi server hoặc tên ở mục `mlflow` trong `configs/base.yaml`.
 
@@ -90,7 +90,7 @@ Biến nào trống thì phần đó tự tắt, train vẫn chạy. Muốn sess
 
 ## Chạy trên Kaggle: 2 lệnh
 
-Settings: GPU T4 x2, Internet On, Add Input dataset MUSDB18-HQ (`quanglvitlm/musdb18-hq`). Notebook sẵn: `kaggle/run.ipynb`. Đừng Share/Publish notebook có ghi token.
+Settings: GPU T4 x2, Internet On, Add Input dataset MUSDB18-HQ (`anhkhoacs/musicdb18-hq`). Notebook sẵn: `kaggle/run.ipynb`. Đừng Share/Publish notebook có ghi token.
 
 ```python
 import os

@@ -13,7 +13,7 @@ gpu_check() {
 }
 
 data_check() {
-  python - <<'PY' || die "MUSDB18-HQ not found: Add Input -> quanglvitlm/musdb18-hq (or set MUSDB_ROOT)"
+  python - <<'PY' || die "MUSDB18-HQ not found: Add Input -> anhkhoacs/musicdb18-hq (or set MUSDB_ROOT)"
 from mbda.config import load_base
 from mbda.data import find_root, split_tracks
 c = load_base()
