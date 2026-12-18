@@ -1,0 +1,10 @@
+inherit: mbda_4dec
+exp:
+  order: 120
+  label: w/o frequency axis
+  ref: mbda_4dec
+  desc: Temporal BiCfC only.
+model:
+  bottleneck:
+    axes:
+    - time

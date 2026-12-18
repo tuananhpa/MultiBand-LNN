@@ -1,0 +1,9 @@
+inherit: mbda_cond
+exp:
+  order: 320
+  label: conditioned, concatenation
+  ref: mbda_cond
+  desc: Condition concatenated to the decoder features instead of FiLM.
+model:
+  decoder:
+    inject: concat

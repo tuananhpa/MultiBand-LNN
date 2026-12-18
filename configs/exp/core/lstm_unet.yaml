@@ -1,0 +1,9 @@
+inherit: liquid_unet
+exp:
+  order: 40
+  label: LSTM U-Net
+  ref: mbda_4dec
+  desc: 'Baseline: the same bottleneck with a BiLSTM.'
+model:
+  bottleneck:
+    cell: lstm

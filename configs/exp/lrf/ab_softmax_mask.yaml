@@ -1,0 +1,8 @@
+inherit: mbda_4dec
+exp:
+  order: 250
+  label: softmax masks
+  ref: mbda_4dec
+  desc: Masks sum to 1 by construction, so the mixture-consistency loss is 0.
+model:
+  mask: softmax

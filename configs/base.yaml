@@ -1,0 +1,107 @@
+# Every parameter of a run, with the values of the proposed model (mbda_4dec).
+# Experiments in configs/exp/<group>/ list only what they change; a key that is not here is refused.
+
+exp:                        # filled by configs/exp/<group>/<name>.yaml
+  group: null               # set from the folder: core | ablation | lrf | extra
+  order: 0                  # queue and table order
+  label: ""                 # row name in the paper tables
+  ref: null                 # the run this one is compared with in the ablation table
+  desc: ""                  # what it shows
+
+run:
+  seed: 0
+  device: auto
+  out: runs                 # runs/<name>/
+
+audio:
+  sample_rate: 44100
+  channels: 1               # 1 = mono mean of L/R, as in the earlier paper; 2 = stereo
+  n_fft: 2048
+  hop: 512
+  n_freq: 1024              # bins given to the network (the Nyquist bin copies the top mask)
+
+data:
+  root: null                # MUSDB18-HQ folder; null = MUSDB_ROOT, else searched under /kaggle/input
+  sources: [vocals, drums, bass, other]
+  splits: configs/splits.yaml    # 80 train / 20 valid / 50 test
+  frames: 512               # STFT frames per training excerpt (5.9 s)
+  remix: true               # every stem from its own random track and offset (LRF, Open-Unmix, Demucs)
+  gain: [0.25, 1.25]        # random gain per stem; null = off
+  workers: 2                # DataLoader processes per run (Kaggle: 4 CPUs for 2 GPUs)
+
+model:
+  base_ch: 32               # encoder widths 32-64-128-256, bottleneck 512 (the earlier paper used 64, 4x the cost)
+  norm: batch               # batch | none (none = the earlier paper)
+  ifeat: false              # LRF block: instantaneous-frequency deviation as extra input channels
+  mask: sigmoid             # sigmoid | softmax (LRF block: masks sum to 1 over the sources)
+  bottleneck:
+    type: mbda              # mbda = proposed | plain = earlier Liquid U-Net (BiRNN per bin over time) | none = U-Net
+    bands:
+      scale: erb            # LRF block: erb = ERB-spaced edges | uniform = equal width | none = no multi-band
+      n: 16
+      reduce: 64            # channels after the 1x1 conv in front of the band split
+    dim: 128                # feature width per band
+    axes: [time, freq]      # time only / freq only = the axis ablations
+    mode: parallel          # parallel = two branches then fusion | sequential = interleaved (Band-Split RNN)
+    fusion: gated           # gated | concat | sum
+    layers: 2
+    cell: cfc               # cfc = BiCfC | lstm | gru (needs tau.mode: fixed)
+    hidden: 128             # per direction
+    backbone: 128           # CfC backbone units (ncps default)
+    tau:                    # LRF block: time constants of the CfC on the time axis
+      mode: liquid          # liquid = per band, driven by the state | static = learned per band | fixed = plain CfC
+      range: 1.0            # liquid: log tau stays within +-range of tau0 (e^1 = 2.7x)
+      slope: 0.5            # tau0 ~ ERB(f)^-slope: narrow low bands start slower
+  decoder:
+    type: independent       # independent = 4 decoders | conditioned = 1 decoder + condition | shared = no condition
+    cond: embedding         # embedding | onehot
+    inject: film            # film | concat
+    cond_dim: 32
+
+loss:                       # mbda/losses.py
+  mask: 1.0
+  spec: 10.0                # as in the earlier paper
+  mixcons: 2.0              # mixture consistency; 0 = the ablation
+  weighting: dwa            # dwa | static
+  source_weights: [1.0, 1.0, 1.0, 1.0]
+  dwa_temperature: 2.0
+
+train:                      # identical for every run
+  steps: 12000
+  epoch_steps: 600          # steps between validations / checkpoints
+  batch_size: 4
+  lr: 5.0e-4                # Adam, cosine decay to lr * lr_floor
+  lr_floor: 0.05
+  betas: [0.9, 0.999]
+  weight_decay: 0.0
+  grad_clip: 5.0
+  amp: true                 # float16 autocast, CUDA only
+
+valid:                      # during training: global SDR, picks best.pt
+  seconds: 60               # middle part of every validation track; null = whole tracks
+  limit: null               # only the first N tracks
+  overlap: 0.0
+  batch: 8
+  select: avg               # avg over the sources, or one source name
+
+test:                       # python -m mbda.evaluate
+  overlap: 0.5
+  batch: 8
+  limit: null
+  window_seconds: 1.0       # BSSEval v4 window and hop (SiSEC 2018)
+  workers: 2                # CPU processes for BSSEval
+  trace_track: Al James - Schoolboy Facination    # track of the tau figure
+
+mlflow:                     # https://github.com/mlflow/mlflow, mbda/tracking.py; credentials only from the environment
+  enabled: true
+  experiment: liquid-unet
+  dagshub_uri: https://dagshub.com/c1khoa/LRF-Research-MSS.mlflow     # used with DAGSHUB_USER + DAGSHUB_TOKEN
+  local_db: mlflow.db       # no server set: a local database; `python -m mbda.mlflow_ui` shows all sessions together
+
+sync:                       # mbda/sync.py, mbda/store.py, mbda/journal.py
+  log_every: 50             # training steps between two rows of log.csv and the Google Sheet
+  sheet_seconds: 60         # seconds between two messages to the Google Sheet (env SHEET_URL)
+  checkpoint_tag: checkpoints   # GitHub release with the newest checkpoint of every run (mbda/store.py)
+  checkpoint_every: 5       # epochs between checkpoint uploads (also at every pause)
+  results_branch: results   # GitHub branch that receives results/ (code stays on main)
+  overleaf_dir: generated   # folder written in the Overleaf project

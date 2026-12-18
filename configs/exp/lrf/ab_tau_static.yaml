@@ -1,0 +1,10 @@
+inherit: mbda_4dec
+exp:
+  order: 230
+  label: $\tau$ static per band
+  ref: mbda_4dec
+  desc: One learned time constant per band, constant in time.
+model:
+  bottleneck:
+    tau:
+      mode: static

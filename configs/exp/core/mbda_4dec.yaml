@@ -1,0 +1,5 @@
+exp:
+  order: 10
+  label: MBDA Liquid U-Net, 4 decoders
+  ref: null
+  desc: 'Proposed model, strategy 1: four independent decoders.'

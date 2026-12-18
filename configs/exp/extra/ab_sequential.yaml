@@ -1,0 +1,9 @@
+inherit: mbda_4dec
+exp:
+  order: 330
+  label: sequential axes
+  ref: mbda_4dec
+  desc: Time then frequency (Band-Split RNN order) instead of two parallel branches.
+model:
+  bottleneck:
+    mode: sequential

@@ -1,0 +1,8 @@
+inherit: mbda_4dec
+exp:
+  order: 150
+  label: w/o mixture consistency
+  ref: mbda_4dec
+  desc: Mixture-consistency loss off.
+loss:
+  mixcons: 0.0

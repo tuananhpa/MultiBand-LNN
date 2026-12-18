@@ -1,0 +1,11 @@
+inherit: mbda_4dec
+exp:
+  order: 140
+  label: BiCfC $\rightarrow$ BiLSTM
+  ref: mbda_4dec
+  desc: Same block with BiLSTM cells. An LSTM has no time constant, so compare with ab_tau_fixed as well.
+model:
+  bottleneck:
+    cell: lstm
+    tau:
+      mode: fixed

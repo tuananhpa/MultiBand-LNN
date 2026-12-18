@@ -1,0 +1,9 @@
+inherit: mbda_4dec
+exp:
+  order: 50
+  label: U-Net
+  ref: mbda_4dec
+  desc: 'Baseline: no recurrent bottleneck.'
+model:
+  bottleneck:
+    type: none

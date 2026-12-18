@@ -1,0 +1,9 @@
+inherit: mbda_cond
+exp:
+  order: 160
+  label: w/o conditioning
+  ref: mbda_cond
+  desc: One shared decoder, no condition, one output mask per source.
+model:
+  decoder:
+    type: shared

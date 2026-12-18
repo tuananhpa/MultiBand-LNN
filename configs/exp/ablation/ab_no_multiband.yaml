@@ -1,0 +1,10 @@
+inherit: mbda_4dec
+exp:
+  order: 110
+  label: w/o Multi-band
+  ref: mbda_4dec
+  desc: Every bottleneck bin is its own sequence with one shared projection.
+model:
+  bottleneck:
+    bands:
+      scale: none

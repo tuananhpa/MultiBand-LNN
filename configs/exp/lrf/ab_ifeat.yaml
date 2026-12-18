@@ -1,0 +1,8 @@
+inherit: mbda_4dec
+exp:
+  order: 260
+  label: + instantaneous frequency
+  ref: mbda_4dec
+  desc: Adds the phase-advance feature to the input.
+model:
+  ifeat: true

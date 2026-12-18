@@ -1,0 +1,12 @@
+inherit: mbda_4dec
+exp:
+  order: 210
+  label: w/o LRF blocks (proposal only)
+  ref: mbda_4dec
+  desc: 'The proposal as written: uniform bands and a plain CfC.'
+model:
+  bottleneck:
+    bands:
+      scale: uniform
+    tau:
+      mode: fixed

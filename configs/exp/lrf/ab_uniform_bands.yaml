@@ -1,0 +1,10 @@
+inherit: mbda_4dec
+exp:
+  order: 240
+  label: uniform bands
+  ref: mbda_4dec
+  desc: 16 equal bands instead of ERB spacing.
+model:
+  bottleneck:
+    bands:
+      scale: uniform

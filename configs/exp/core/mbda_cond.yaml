@@ -1,0 +1,9 @@
+inherit: mbda_4dec
+exp:
+  order: 20
+  label: MBDA Liquid U-Net, conditioned
+  ref: mbda_4dec
+  desc: 'Proposed model, strategy 2: one decoder conditioned by a source embedding through FiLM.'
+model:
+  decoder:
+    type: conditioned

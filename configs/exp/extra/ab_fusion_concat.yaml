@@ -1,0 +1,9 @@
+inherit: mbda_4dec
+exp:
+  order: 340
+  label: concat fusion
+  ref: mbda_4dec
+  desc: Linear fusion of the two branches instead of the gate.
+model:
+  bottleneck:
+    fusion: concat

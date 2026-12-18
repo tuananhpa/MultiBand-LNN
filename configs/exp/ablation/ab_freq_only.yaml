@@ -1,0 +1,12 @@
+inherit: mbda_4dec
+exp:
+  order: 130
+  label: w/o time axis
+  ref: mbda_4dec
+  desc: Frequency BiCfC only; without a time axis there is no tau to learn.
+model:
+  bottleneck:
+    axes:
+    - freq
+    tau:
+      mode: fixed

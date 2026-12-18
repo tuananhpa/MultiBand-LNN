@@ -1,0 +1,10 @@
+inherit: mbda_4dec
+exp:
+  order: 220
+  label: $\tau$ fixed (plain CfC)
+  ref: mbda_4dec
+  desc: CfC with unit time step, as in the earlier paper.
+model:
+  bottleneck:
+    tau:
+      mode: fixed

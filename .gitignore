@@ -1,0 +1,23 @@
+# outputs: results/ lives on the `results` branch (mbda/sync.py), checkpoints in a GitHub release (mbda/store.py)
+runs/
+results/
+mlruns/
+mlartifacts/
+mlflow.db*
+mlflow_view/
+*.pt
+*.wav
+*.npz
+
+# secrets
+*.private.ipynb
+.env
+*.token
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+.vscode/
+.idea/

@@ -1,0 +1,26 @@
+# MUSDB18-HQ: 100 development tracks -> 80 train / 20 valid (the proposal); the 50 test tracks are never touched.
+# valid = the 14 official validation tracks (musdb `validation_tracks`) + 6 drawn once from the other 86 with
+# random.Random(2026).sample(sorted(names), 6). Names are matched after normalisation, so renamed folders
+# ("Leaf-Come_Around") work too, whatever folder (train, valid, val) a dataset copy keeps them in.
+valid:
+  - Actions - One Minute Smile
+  - Clara Berry And Wooldog - Waltz For My Victims
+  - Johnny Lokke - Promises & Lies
+  - Patrick Talbot - A Reason To Leave
+  - Triviul - Angelsaint
+  - Alexander Ross - Goodbye Bolero
+  - Fergessen - Nos Palpitants
+  - Leaf - Summerghost
+  - Skelpolu - Human Mistakes
+  - Young Griffo - Pennies
+  - ANiMAL - Rockshow
+  - James May - On The Line
+  - Meaxic - Take A Step
+  - Traffic Experiment - Sirens
+  # added to reach 20
+  - Chris Durban - Celebrate
+  - Leaf - Come Around
+  - Secret Mountains - High Horse
+  - Skelpolu - Together Alone
+  - Voelund - Comfort Lives In Belief
+  - Black Bloc - If You Want Success

@@ -1,0 +1,10 @@
+# Kaggle already has torch, numpy, scipy, soundfile, pyyaml and matplotlib: there only museval and mlflow are new.
+torch>=2.3
+numpy
+scipy
+soundfile
+pyyaml
+matplotlib
+museval
+mlflow
+requests

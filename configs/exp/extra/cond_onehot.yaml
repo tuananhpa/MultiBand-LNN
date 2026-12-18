@@ -1,0 +1,9 @@
+inherit: mbda_cond
+exp:
+  order: 310
+  label: conditioned, one-hot
+  ref: mbda_cond
+  desc: One-hot source vector instead of a learned embedding.
+model:
+  decoder:
+    cond: onehot

@@ -1,0 +1,8 @@
+inherit: mbda_4dec
+exp:
+  order: 350
+  label: equal source weights
+  ref: mbda_4dec
+  desc: Static equal weights instead of DWA.
+loss:
+  weighting: static

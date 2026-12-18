@@ -1,0 +1,38 @@
+% How to use the generated files. In Overleaf they arrive in generated/ (configs/base.yaml: sync.overleaf_dir).
+% Keep your own text out of generated/: it is overwritten at every sync.
+\documentclass{article}
+\usepackage{booktabs,graphicx,amsmath}
+\input{generated/macros.tex}
+\begin{document}
+
+% numbers inside the text: they follow the results; a run that is not finished prints ??
+The proposed model reaches an average SDR of \mbda{mbda_4dec}{SDR.avg}~dB with \mbda{mbda_4dec}{params}M parameters;
+replacing BiCfC by BiLSTM changes it by \mbda{ab_lstm}{delta}~dB ($p$ = \mbda{ab_lstm}{p}).
+
+\begin{table}[t]
+  \centering
+  \caption{Separation quality and cost on the MUSDB18-HQ test set.}
+  \resizebox{\linewidth}{!}{\input{generated/table_main.tex}}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Ablation study. $\Delta$: mean paired difference over the test tracks; $p$: Wilcoxon signed-rank test,
+    Holm-corrected.}
+  \resizebox{\linewidth}{!}{\input{generated/table_ablation.tex}}
+\end{table}
+
+% \IfFileExists: the figures appear once the runs they need are finished
+\IfFileExists{generated/fig_ablation.pdf}{%
+\begin{figure}[t]\centering
+  \includegraphics[width=.9\linewidth]{generated/fig_ablation.pdf}
+  \caption{Contribution of each component.}
+\end{figure}}{}
+
+\IfFileExists{generated/fig_tau.pdf}{%
+\begin{figure}[t]\centering
+  \includegraphics[width=.9\linewidth]{generated/fig_tau.pdf}
+  \caption{Learned time constants of the temporal BiCfC relative to their initial value.}
+\end{figure}}{}
+
+\end{document}
