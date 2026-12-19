@@ -218,6 +218,74 @@ def test_runner_publishes_a_failed_sync_before_the_session_ends(monkeypatch):
     assert r.run() == 0 and seen == [["mbda_4dec"]] * 2 and not r.unsent
 
 
+def test_shards_cover_every_job_once():
+    from mbda.runner import shard
+    jobs = list("abcde")
+    assert shard(jobs, "1/1") == jobs and shard(jobs, "1/2") == list("ace") and shard(jobs, "2/2") == list("bd")
+    for bad in ("0/2", "3/2", "x"):
+        with pytest.raises(ValueError):
+            shard(jobs, bad)
+
+
+def test_compare_lists_the_baselines_next_to_the_model(tmp_path):
+    from mbda import compare
+    assert "chưa có" in compare.table(str(tmp_path / "empty"))[0]
+    for n, s in (("unet", -1.0), ("mbda_4dec", 0.0), ("liquid_unet", -0.5)):
+        fake_run(str(tmp_path), n, s)
+    rows = compare.table(str(tmp_path))[1:]
+    assert [r.split()[0] for r in rows] == ["mbda_4dec", "liquid_unet", "unet"]
+    assert "so với" not in rows[0] and "so với mbda_4dec" in rows[2] and " -0.9" in rows[2]
+
+
+@pytest.fixture
+def mlflow_server(tmp_path, monkeypatch):
+    """An experiment whose tags live in memory: what two sessions share."""
+    from types import SimpleNamespace
+
+    from mbda import claims
+    tags = {}
+    client = SimpleNamespace(get_experiment_by_name=lambda n: SimpleNamespace(experiment_id="1", tags=dict(tags)),
+                             set_experiment_tag=lambda i, k, v: tags.__setitem__(k, v))
+    tracker = SimpleNamespace(on=True, remote=True, mf=SimpleNamespace(MlflowClient=lambda: client))
+    monkeypatch.setattr(claims, "Tracker", lambda cfg, log: tracker)
+    return lambda session: claims.Claims(C.load_base(), lambda m: None, session, settle=0), tags
+
+
+def test_two_sessions_never_take_the_same_run(mlflow_server):
+    session, tags = mlflow_server
+    kaggle, colab = session("kaggle"), session("colab")
+    assert kaggle.take("unet_s0") and not colab.take("unet_s0") and colab.take("lstm_unet_s0")
+    assert session("kaggle").take("unet_s0")                   # the same machine again, after a stopped cell
+    colab.release("unet_s0")                                   # not its claim: nothing happens
+    assert not colab.take("unet_s0")
+    kaggle.release("unet_s0")
+    assert colab.take("unet_s0")
+    tags["claim/unet_s0"] = "colab 1000"                       # killed long ago
+    assert kaggle.take("unet_s0")
+
+
+def test_claims_survive_a_dead_server(mlflow_server, monkeypatch):
+    c = mlflow_server[0]("kaggle")
+    monkeypatch.setattr(c, "_exp", lambda: 1 / 0)
+    assert c.take("unet_s0")
+    c.release("unet_s0")
+
+
+def test_runner_skips_a_run_of_another_session(mlflow_server, monkeypatch):
+    from mbda import runner
+    session, tags = mlflow_server
+    session("colab").take("unet_s0")
+    done = []
+    monkeypatch.setattr(runner, "fetch_results", lambda name, cfg: name == "lstm_unet_s0")
+    monkeypatch.setattr(runner.Runner, "train_and_test", lambda self, e, s, name, g: done.append(name) or "done")
+    jobs = [(e, 0, f"{e}_s0") for e in ("unet", "lstm_unet", "liquid_unet")]
+    monkeypatch.setattr(runner, "finished", lambda name: False)
+    r = runner.Runner(jobs, [None], 1e12, 1e12, [], False, 30, claims=session("kaggle"))
+    assert r.run() == 0 and done == ["liquid_unet_s0"]
+    assert r.state["unet_s0"].startswith("skipped") and r.state["lstm_unet_s0"] == "done, by another session"
+    assert tags["claim/unet_s0"].startswith("colab") and tags["claim/liquid_unet_s0"] == ""
+
+
 def test_sync_retries_when_another_session_pushed_first(tmp_path):
     gh = str(tmp_path / "gh.git")
     sh("init", "-q", "--bare", gh)

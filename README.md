@@ -102,10 +102,12 @@ os.environ["OVERLEAF_TOKEN"] = ""          # tùy chọn
 os.environ["OVERLEAF_PROJECT_ID"] = ""     # tùy chọn
 !git clone -q https://github.com/tuananhpa/MultiBand-LNN.git /kaggle/working/MultiBand-LNN || git -C /kaggle/working/MultiBand-LNN pull -q
 !bash /kaggle/working/MultiBand-LNN/script/setup_kaggle.sh
+assert _exit_code == 0, "setup lỗi: đọc dòng ✗ ở trên"
 ```
 
 ```python
 !bash /kaggle/working/MultiBand-LNN/script/run.sh --platform kaggle --model mbda_4dec --seed 0 --name mbda_4dec_s0
+assert _exit_code == 0, "có run bị lỗi: xem dòng FAILED ở trên"
 ```
 
 Session nào cũng chạy lại đúng hai cell đó: run dở thì tiếp tục, run xong thì dừng. Cell 2 có thể là:
@@ -113,7 +115,10 @@ Session nào cũng chạy lại đúng hai cell đó: run dở thì tiếp tục
 ```bash
 R=/kaggle/working/MultiBand-LNN/script/run.sh
 bash $R --platform kaggle --model mbda_4dec,mbda_cond --seed 0      # 2 model, mỗi GPU một model
+bash $R --platform kaggle --model liquid_unet,lstm_unet,unet,ab_no_lrf --seed 0    # các baseline để so sánh
 bash $R --platform kaggle --group core --seed 0                     # cả nhóm, tự chia 2 GPU
+bash $R --platform kaggle --group ablation --seed 0 --shard 1/2     # 4 run cùng lúc: notebook kia chạy --shard 2/2
+bash $R --compare                                                   # bảng so sánh điểm test của mọi run đã xong
 bash $R --platform kaggle --group ablation --seed 0
 bash $R --platform kaggle --group lrf --seed 0
 bash $R --platform kaggle --model mbda_4dec,ab_no_lrf --seed 1,2    # thêm seed, bảng tự lấy trung bình
@@ -121,6 +126,9 @@ bash $R --platform kaggle --model mbda_4dec --seed 0 --name mbda_1layer_s0 -- --
 ```
 
 - Một lệnh với **một** model chỉ dùng một trong hai GPU; truyền hai model hoặc một nhóm để dùng cả hai.
+- **Chạy song song:** mỗi GPU một run, nên một session T4 x2 chạy 2 run cùng lúc. Không nhét được 2 run vào một T4: `mbda_4dec` đã dùng 8.7 GB, `mbda_cond` 12.2 GB trên 15 GB. Mỗi run mất khoảng 4 đến 4.5 giờ kể cả test.
+- **Thêm session (notebook Kaggle thứ hai, Colab):** chạy y hệt lệnh đó, cùng `DAGSHUB_USER`/`DAGSHUB_TOKEN`. Session nào bắt đầu một run thì giữ chỗ run đó trên MLflow server (`mbda/claims.py`), session kia tự lấy run kế tiếp. Session chết thì sau 15 phút run được nhả ra. Không có DagsHub thì hai bên không thấy nhau: phải tự chia bằng `--shard 1/2` và `--shard 2/2`, hoặc ghi model khác nhau. Trên Colab phải tự có MUSDB18-HQ và đặt `MUSDB_ROOT`; `setup_kaggle.sh` chỉ tự tìm dữ liệu trong `/kaggle/input`.
+- **Cell 2 dừng sau một hai phút:** nếu in `KHÔNG CÓ GÌ ĐỂ TRAIN` thì các config đó đã xong từ trước, chọn config khác. Các dòng `mistune`, `nbconvert`, `SyntaxWarning` ở cuối log là của Kaggle khi xuất notebook, không phải lỗi. Run hỏng thì cell báo đỏ và có dòng `FAILED`.
 - Tên `<model>_s<seed>` là các run vào bảng paper, nên không cho `--set model.*` hay `loss.*` dưới tên đó. Thử nghiệm riêng thì đặt `--name` khác; kết quả hiện ở `results/README.md`.
 - Đổi công thức train (`--set train.steps=8000`) thì phải đổi cho mọi run được so sánh. Runner từ chối chạy tiếp checkpoint của config khác, và bảng đánh dấu † nếu hai run không cùng điều kiện.
 
